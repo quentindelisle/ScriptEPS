@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Arbitrage Badminton Simple</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="description" content="PWA simple d'arbitrage en badminton pour matchs en simple." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="favicon-32.png" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root{
+      --bleu:#0f4c81;
+      --bleu-clair:#d8ecff;
+      --rose:#d84d8b;
+      --rose-clair:#ffe0ee;
+      --vert:#1c8c4b;
+      --orange:#f08a00;
+      --violet:#6d3df2;
+      --rouge:#c62828;
+      --gris-1:#f5f7fb;
+      --gris-2:#e5e7eb;
+      --gris-3:#6b7280;
+      --texte:#111827;
+      --ombre:0 8px 24px rgba(0,0,0,.10);
+      --rayon:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--gris-1);color:var(--texte);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{min-height:100vh}
+    .app{max-width:980px;margin:0 auto;padding:14px 14px 96px}
+    .header{display:flex;align-items:center;gap:14px;justify-content:center;margin-bottom:14px}
+    .logo{width:68px;height:68px;flex:0 0 auto}
+    h1{font-size:1.35rem;line-height:1.1;margin:0;color:var(--bleu);text-align:center}
+    .sub{margin-top:4px;color:#334155;text-align:center;font-size:.92rem}
+    .card{background:#fff;border-radius:var(--rayon);box-shadow:var(--ombre);padding:14px;margin-bottom:12px}
+    .page{display:none}
+    .page.active{display:block}
+    .title-btn{display:block;width:100%;padding:14px 16px;border-radius:999px;border:2px solid #000;background:var(--bleu);color:#fff;text-align:center;font-weight:800;letter-spacing:.2px;margin-bottom:12px}
+    .title-btn.green{background:var(--vert)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .section-title{font-weight:800;font-size:1rem;margin-bottom:8px}
+    .label{font-size:.82rem;color:#374151;margin-bottom:4px;font-weight:700}
+    input[type="text"]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:.95rem;background:#fff}
+    input:disabled, button:disabled, select:disabled{opacity:.6}
+    .player-box{border-radius:16px;padding:12px;border:2px solid #000}
+    .player-a{background:var(--bleu-clair)}
+    .player-b{background:var(--rose-clair)}
+    .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:8px}
+    .swatch{height:28px;border-radius:999px;border:2px solid rgba(0,0,0,.25);cursor:pointer}
+    .swatch.selected{outline:3px solid #111;outline-offset:1px}
+    .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    .tab,.choice,.btn{appearance:none;border:none;border-radius:14px;padding:12px 12px;font-weight:800;cursor:pointer}
+    .tab{border:2px solid #000;background:#fff}
+    .tab.active{background:#111827;color:#fff}
+    .choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .choice{border:2px solid #000;background:#fff;min-height:48px}
+    .choice.active{background:#ffd166}
+    .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .btn{border:2px solid #000;color:#fff}
+    .btn-orange{background:var(--orange)}
+    .btn-green{background:var(--vert)}
+    .btn-violet{background:var(--violet)}
+    .btn-red{background:var(--rouge)}
+    .btn-blue{background:var(--bleu)}
+    .btn-dark{background:#4b5563}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#eef2ff;font-size:.85rem;font-weight:700}
+    .status-line{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .top-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .info-card{border-radius:16px;padding:10px 12px}
+    .info-card.a{background:var(--bleu-clair)}
+    .info-card.b{background:var(--rose-clair)}
+    .name{font-size:1.2rem;font-weight:900;text-align:center}
+    .ref-box{margin-top:8px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px dashed #94a3b8;text-align:center;font-weight:700}
+    .scoreboard{margin-top:10px;background:#f3f4f6;border-radius:18px;padding:14px;box-shadow:var(--ombre)}
+    .score-title{text-align:center;font-weight:800;margin-bottom:8px}
+    .score-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+    .score-side{text-align:center;padding:12px;border-radius:16px;border:2px solid rgba(0,0,0,.12)}
+    .score-side .name-mini{font-size:1.1rem;font-weight:900;margin-bottom:2px}
+    .timeout-box{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .score-side .value{font-size:3.3rem;font-weight:900;line-height:1}
+    .vs{font-size:1rem;font-weight:900;color:#6b7280}
+    .meta{text-align:center;margin-top:8px;font-size:.92rem;font-weight:800}
+    .timer{margin-top:8px;text-align:center}
+    .timer #timerDisplay{font-size:2.15rem;font-weight:900;line-height:1}
+    .timer small{display:block;margin-top:4px;color:#475569;font-weight:700}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;grid-template-areas:"left right" "timer undo"}
+    .controls .btn{height:58px;font-size:1rem}
+    .controls #plusA{grid-area:left}
+    .controls #plusB{grid-area:right}
+    .controls #timerBtn{grid-area:timer}
+    .controls #undoBtn{grid-area:undo}
+    .terrain-wrap,.history-wrap{margin-top:12px}
+    .terrain-title,.history-title{font-weight:800;margin-bottom:6px}
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+    select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;font-size:.95rem}
+    .terrain{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch}
+    .camp{display:grid;grid-template-rows:1fr 1fr;gap:6px}
+    .zone{position:relative;min-height:58px;border-radius:12px;border:2px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-weight:800}
+    .zone.a{background:var(--bleu-clair)}
+    .zone.b{background:var(--rose-clair)}
+    .zone .corner{position:absolute;top:4px;left:6px;font-size:.65rem;color:#475569;font-weight:700}
+    .zone.server{box-shadow:0 0 0 3px #facc15 inset;border-color:#eab308}
+    .zone.server::after{content:"🏸";position:absolute;top:5px;right:7px;font-size:1rem}
+    .net{width:4px;background:#94a3b8;border-radius:999px;position:relative}
+    .net::before,.net::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:999px;background:#94a3b8}
+    .net::before{top:-2px}.net::after{bottom:-2px}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;background:#fff;border-radius:14px;overflow:hidden}
+    th,td{border:1px solid #e5e7eb;padding:6px;text-align:center}
+    th{background:#f8fafc}
+    tr td:first-child{font-weight:800}
+    .sticky-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(243,244,246,.98);backdrop-filter:blur(8px);border-top:1px solid #d1d5db;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));display:flex;justify-content:center;z-index:50}
+    .sticky-nav .btn{min-width:min(520px,92vw)}
+    dialog{border:none;border-radius:18px;padding:0;max-width:360px;width:92%;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+    dialog::backdrop{background:rgba(15,23,42,.55)}
+    .dialog-body{padding:16px}
+    .dialog-title{font-weight:900;margin-bottom:8px}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+    .small-note{font-size:.8rem;color:#6b7280;margin-top:8px}
+    @media (max-width:720px){
+      .grid-2,.top-cards,.service-grid,.score-grid{grid-template-columns:1fr}
+      .score-grid{gap:2px}
+      .vs{display:none}
+      .choices{grid-template-columns:repeat(4,1fr)}
+      .swatches{grid-template-columns:repeat(6,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <img class="logo" src="icon-192.png" alt="logo" />
+      <div>
+        <h1>Arbitrage Badminton Simple</h1>
+        
+      </div>
+    </div>
+
+    <section id="page-home" class="page active">
+      <div class="card">
+        <div class="stack">
+          <button class="btn btn-orange" id="goStep1">Étape 1 : préparer la rencontre</button>
+          <button class="btn btn-green" id="goStep2">Étape 2 : arbitrer la rencontre</button>
+        </div>
+        <div class="small-note">La rencontre doit être verrouillée avant d'accéder à l'arbitrage.</div>
+      </div>
+    </section>
+
+    <section id="page-step1" class="page">
+      <div class="title-btn">Étape 1 : préparer la rencontre</div>
+
+      <div class="card">
+        <div class="section-title">Arbitre</div>
+        <div class="grid-2">
+          <div>
+            <div class="label">Nom</div>
+            <input id="refLast" type="text" placeholder="Nom" />
+          </div>
+          <div>
+            <div class="label">Prénom</div>
+            <input id="refFirst" type="text" placeholder="Prénom" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card player-box player-a">
+          <div class="section-title">Joueur A</div>
+          <div class="grid-2">
+            <div>
+              <div class="label">Nom</div>
+              <input id="aLast" type="text" placeholder="Nom" />
+            </div>
+            <div>
+              <div class="label">Prénom</div>
+              <input id="aFirst" type="text" placeholder="Prénom" />
+            </div>
+          </div>
+          <div class="label" style="margin-top:10px">Couleur</div>
+          <div id="swatchesA" class="swatches"></div>
+        </div>
+
+        <div class="card player-box player-b">
+          <div class="section-title">Joueur B</div>
+          <div class="grid-2">
+            <div>
+              <div class="label">Nom</div>
+              <input id="bLast" type="text" placeholder="Nom" />
+            </div>
+            <div>
+              <div class="label">Prénom</div>
+              <input id="bFirst" type="text" placeholder="Prénom" />
+            </div>
+          </div>
+          <div class="label" style="margin-top:10px">Couleur</div>
+          <div id="swatchesB" class="swatches"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Paramètres de la rencontre</div>
+        <div class="mode-tabs">
+          <button class="tab active" data-mode="time" id="tabTime">Match au temps</button>
+          <button class="tab" data-mode="points" id="tabPoints">Match en points</button>
+        </div>
+
+        <div id="timeBox">
+          <div class="label">Durée</div>
+          <div id="timeChoices" class="choices"></div>
+        </div>
+
+        <div id="pointsBox" style="display:none">
+          <div class="label">Objectif de points</div>
+          <div id="pointsChoices" class="choices"></div>
+        </div>
+
+        <div class="label" style="margin-top:12px">Temps mort de coaching</div>
+        <div id="coachingChoices" class="choices"></div>
+
+        <div class="label" style="margin-top:12px">Changement de côté</div>
+        <div class="mode-tabs">
+          <button class="tab active" id="sideChangeOn">À mi-temps / mi-score</button>
+          <button class="tab" id="sideChangeOff">Sans changement automatique</button>
+        </div>
+
+        <div class="status-line">
+          <div class="pill" id="summaryMode">Mode : Temps</div>
+          <div class="pill" id="summaryTarget">Durée : 7 min</div>
+          <div class="pill" id="summaryCoaching">Coaching : 1 min</div>
+          <div class="pill" id="summarySideChange">Changement : actif</div>
+          <div class="pill" id="summaryLock">Saisie non verrouillée</div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-orange" id="lockBtn">Verrouiller la saisie</button>
+          <button class="btn btn-blue" id="unlockBtn">Déverrouiller</button>
+          <button class="btn btn-green" id="toStep2Btn">Passer à l'étape 2</button>
+          <button class="btn btn-violet" id="backHome1">Revenir à l'interface</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-step2" class="page">
+      <div class="title-btn green">Étape 2 : arbitrer la rencontre</div>
+
+      <div class="top-cards">
+        <div class="info-card a">
+          <div class="name" id="cardNameA">Joueur A</div>
+          
+        </div>
+        <div class="info-card b">
+          <div class="name" id="cardNameB">Joueur B</div>
+          
+        </div>
+      </div>
+
+      <div class="ref-box" id="refDisplay">Arbitre : —</div>
+
+      <div class="card">
+        <div class="terrain-title">Camp de départ et service</div>
+        <div class="service-grid">
+          <div>
+            <div class="label">Camp de départ du Joueur A</div>
+            <select id="campStartA">
+              <option value="left">À gauche du filet</option>
+              <option value="right">À droite du filet</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Premier serveur</div>
+            <select id="firstServer">
+              <option value="A">Prénom joueur A</option>
+              <option value="B">Prénom joueur B</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-title">Score de la rencontre</div>
+        <div class="score-grid" id="scoreGrid">
+          <div class="score-side" id="scoreSideA">
+            <div class="name-mini" id="scoreNameA">Joueur A</div>
+            <div class="value" id="scoreA">0</div>
+          </div>
+          <div class="vs" id="scoreVs">VS</div>
+          <div class="score-side" id="scoreSideB">
+            <div class="name-mini" id="scoreNameB">Joueur B</div>
+            <div class="value" id="scoreB">0</div>
+          </div>
+        </div>
+        <div class="meta" id="matchMeta">Match au temps · 7 min</div>
+        <div class="timer">
+          <div id="timerDisplay">07:00</div>
+          <small id="timerLabel">Temps restant</small>
+        </div>
+        <div class="controls">
+          <button class="btn btn-blue" id="plusA">+1 Joueur A</button>
+          <button class="btn btn-green" id="plusB">+1 Joueur B</button>
+          <button class="btn btn-orange" id="timerBtn">Début du match</button>
+          <button class="btn btn-red" id="undoBtn">Correction -1</button>
+        </div>
+        <div class="timeout-box">
+          <button class="btn btn-dark" id="coach1Btn">Coaching 1 min</button>
+          <button class="btn btn-dark" id="coach2Btn">Coaching 2 min</button>
+        </div>
+      </div>
+
+      <div class="terrain-wrap card">
+        <div class="terrain-title">Placement sur le terrain</div>
+        <div class="terrain" id="terrainBoard">
+          <div class="camp">
+            <div class="zone a" id="zoneLeftTop"></div>
+            <div class="zone a" id="zoneLeftBottom"></div>
+          </div>
+          <div class="net"></div>
+          <div class="camp">
+            <div class="zone b" id="zoneRightTop"></div>
+            <div class="zone b" id="zoneRightBottom"></div>
+          </div>
+        </div>
+        <div class="status-line">
+          <div class="pill" id="serviceInfo">Service : Joueur A</div>
+          <div class="pill" id="receiverInfo">Réception : Joueur B</div>
+        </div>
+      </div>
+
+      <div class="history-wrap card">
+        <div class="history-title">Historique du score</div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Action</th><th>Score</th><th>Service</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="4">Aucun point enregistré</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="sticky-nav">
+    <button class="btn btn-violet" id="backHomeSticky">Revenir à l'interface</button>
+  </div>
+
+  <dialog id="msgDialog">
+    <div class="dialog-body">
+      <div class="dialog-title" id="msgTitle">Information</div>
+      <div id="msgText"></div>
+      <div class="dialog-actions">
+        <button class="btn btn-blue" id="msgOk">OK</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const COLORS = [
+      {name:'Bleu', value:'#0f4c81'},
+      {name:'Rose', value:'#d84d8b'},
+      {name:'Rouge', value:'#d62828'},
+      {name:'Orange', value:'#f08a00'},
+      {name:'Jaune', value:'#ffd166'},
+      {name:'Vert', value:'#1c8c4b'},
+      {name:'Turquoise', value:'#12b5cb'},
+      {name:'Violet', value:'#6d3df2'},
+      {name:'Marine', value:'#1e3a8a'},
+      {name:'Fuchsia', value:'#c026d3'},
+      {name:'Corail', value:'#fb7185'},
+      {name:'Citron', value:'#d9f99d'},
+      {name:'Menthe', value:'#86efac'},
+      {name:'Sable', value:'#e7d3a8'},
+      {name:'Gris', value:'#94a3b8'},
+      {name:'Noir', value:'#111827'}
+    ];
+
+    const state = {
+      step: 'home',
+      locked: false,
+      mode: 'time',
+      timeMinutes: 7,
+      targetPoints: 21,
+      referee: {last:'', first:''},
+      playerA: {last:'', first:'', colorName:'Bleu', color:'#0f4c81'},
+      playerB: {last:'', first:'', colorName:'Rose', color:'#d84d8b'},
+      scoreA: 0,
+      scoreB: 0,
+      firstServer: 'A',
+      server: 'A',
+      campStartA: 'left',
+      coachingMinutes: 1,
+      autoSideChange: true,
+      sideChanged: false,
+      timerRunning: false,
+      timerValue: 7 * 60,
+      timerHandle: null,
+      coachTimerActive: false,
+      coachTimerValue: 0,
+      pausedForCoaching: false,
+      history: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const pages = {
+      home: $('page-home'),
+      step1: $('page-step1'),
+      step2: $('page-step2')
+    };
+
+    function showPage(key){
+      Object.values(pages).forEach(p=>p.classList.remove('active'));
+      pages[key].classList.add('active');
+      state.step = key;
+    }
+
+    function fullName(person, fallback){
+      const txt = `${person.first || ''} ${person.last || ''}`.trim();
+      return txt || fallback;
+    }
+
+    function setDialog(title, text){
+      $('msgTitle').textContent = title;
+      $('msgText').textContent = text;
+      $('msgDialog').showModal();
+    }
+
+    $('msgOk').addEventListener('click', ()=> $('msgDialog').close());
+
+    function buildSwatches(containerId, playerKey){
+      const box = $(containerId);
+      box.innerHTML = '';
+      COLORS.forEach((c, idx)=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch';
+        b.style.background = c.value;
+        if(state[playerKey].color === c.value) b.classList.add('selected');
+        b.title = c.name;
+        b.addEventListener('click', ()=>{
+          state[playerKey].color = c.value;
+          state[playerKey].colorName = c.name;
+          buildSwatches(containerId, playerKey);
+          render();
+          persist();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function buildChoices(containerId, values, activeValue, onPick, suffix=''){
+      const box = $(containerId);
+      box.innerHTML = '';
+      values.forEach(v=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice' + (v === activeValue ? ' active' : '');
+        btn.textContent = `${v}${suffix}`;
+        btn.addEventListener('click', ()=>{ onPick(v); render(); persist(); });
+        box.appendChild(btn);
+      });
+    }
+
+    function updateInputsDisabled(){
+      [
+        'refLast','refFirst','aLast','aFirst','bLast','bFirst','campStartA','firstServer'
+      ].forEach(id=>$(id).disabled = state.locked && state.step === 'step1');
+    }
+
+    function formatTime(sec){
+      const m = Math.floor(sec / 60).toString().padStart(2,'0');
+      const s = Math.floor(sec % 60).toString().padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    function matchReachedTarget(){
+      return state.mode === 'points' && (state.scoreA >= state.targetPoints || state.scoreB >= state.targetPoints);
+    }
+
+    function currentServerName(){
+      return state.server === 'A' ? fullName(state.playerA, 'Joueur A') : fullName(state.playerB, 'Joueur B');
+    }
+
+    function currentReceiverName(){
+      return state.server === 'A' ? fullName(state.playerB, 'Joueur B') : fullName(state.playerA, 'Joueur A');
+    }
+
+    function firstNameOrFallback(person, fallback){
+      return (person.first || '').trim() || fullName(person, fallback);
+    }
+
+    function coachingLabel(){
+      return state.coachingMinutes === 0 ? 'pas de coaching' : `${state.coachingMinutes} min`;
+    }
+
+    function renderCoachingChoices(){
+      const box = $('coachingChoices');
+      box.innerHTML = '';
+      const options = [
+        {value:0,label:'Pas de coaching'},
+        {value:1,label:'1 min'},
+        {value:2,label:'2 min'}
+      ];
+      options.forEach(opt=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice' + (opt.value === state.coachingMinutes ? ' active' : '');
+        btn.textContent = opt.label;
+        btn.addEventListener('click', ()=>{ state.coachingMinutes = opt.value; render(); persist(); });
+        box.appendChild(btn);
+      });
+    }
+
+    function getPlayerASide(){
+      return state.campStartA === 'left' ? 'left' : 'right';
+    }
+
+    function arrangeScoreAndControls(){
+      const aLeft = getPlayerASide() === 'left';
+      const scoreGrid = $('scoreGrid');
+      const sideA = $('scoreSideA');
+      const sideB = $('scoreSideB');
+      const vs = $('scoreVs');
+      if(aLeft){
+        scoreGrid.append(sideA, vs, sideB);
+        $('plusA').style.gridArea = 'left';
+        $('plusB').style.gridArea = 'right';
+      } else {
+        scoreGrid.append(sideB, vs, sideA);
+        $('plusA').style.gridArea = 'right';
+        $('plusB').style.gridArea = 'left';
+      }
+    }
+
+    function refreshFirstServerOptions(){
+      const select = $('firstServer');
+      const current = state.firstServer;
+      const aLabel = firstNameOrFallback(state.playerA, 'Joueur A');
+      const bLabel = firstNameOrFallback(state.playerB, 'Joueur B');
+      select.innerHTML = '';
+      const oa = document.createElement('option');
+      oa.value = 'A';
+      oa.textContent = aLabel;
+      const ob = document.createElement('option');
+      ob.value = 'B';
+      ob.textContent = bLabel;
+      select.appendChild(oa);
+      select.appendChild(ob);
+      select.value = current;
+    }
+
+    function getCourtPositions(){
+      const aOnLeftCamp = state.campStartA === 'left';
+      const server = state.server;
+      const receiver = server === 'A' ? 'B' : 'A';
+      const serverScore = server === 'A' ? state.scoreA : state.scoreB;
+      const parity = serverScore % 2 === 0 ? 'pair' : 'impair';
+
+      const pos = {leftTop:'', leftBottom:'', rightTop:'', rightBottom:''};
+      function assign(player, campSide, serviceParity){
+        let key = '';
+        if(campSide === 'left'){
+          key = serviceParity === 'pair' ? 'leftBottom' : 'leftTop';
+        } else {
+          key = serviceParity === 'pair' ? 'rightTop' : 'rightBottom';
+        }
+        pos[key] = player;
+      }
+
+      const serverCamp = (server === 'A' && aOnLeftCamp) || (server === 'B' && !aOnLeftCamp) ? 'left' : 'right';
+      const receiverCamp = serverCamp === 'left' ? 'right' : 'left';
+      assign(server, serverCamp, parity);
+      assign(receiver, receiverCamp, parity);
+      return pos;
+    }
+
+    function applyZone(id, occupant){
+      const el = $(id);
+      el.classList.remove('server');
+      const name = occupant === 'A' ? fullName(state.playerA, 'Joueur A') : occupant === 'B' ? fullName(state.playerB, 'Joueur B') : '';
+      const classBase = id.startsWith('zoneLeft') ? 'a' : 'b';
+      el.className = `zone ${classBase}` + (occupant && state.server === occupant ? ' server' : '');
+      el.textContent = name;
+      if(occupant === 'A'){
+        el.style.background = state.playerA.color + '33';
+        el.style.borderColor = state.playerA.color;
+        el.style.color = '#111827';
+      } else if(occupant === 'B'){
+        el.style.background = state.playerB.color + '33';
+        el.style.borderColor = state.playerB.color;
+        el.style.color = '#111827';
+      } else {
+        el.style.background = '';
+        el.style.borderColor = '';
+        el.style.color = '';
+      }
+    }
+
+    function renderHistory(){
+      const body = $('historyBody');
+      body.innerHTML = '';
+      if(state.history.length === 0){
+        body.innerHTML = '<tr><td colspan="4">Aucun point enregistré</td></tr>';
+        return;
+      }
+      state.history.forEach((item, idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx + 1}</td><td>${item.action}</td><td>${item.score}</td><td>${item.service}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function renderTerrain(){
+      const p = getCourtPositions();
+      applyZone('zoneLeftTop', p.leftTop);
+      applyZone('zoneLeftBottom', p.leftBottom);
+      applyZone('zoneRightTop', p.rightTop);
+      applyZone('zoneRightBottom', p.rightBottom);
+      $('serviceInfo').textContent = `Service : ${currentServerName()}`;
+      $('receiverInfo').textContent = `Réception : ${currentReceiverName()}`;
+    }
+
+    function updateTimerText(){
+      if(state.coachTimerActive){
+        $('timerDisplay').textContent = formatTime(state.coachTimerValue);
+        $('timerLabel').textContent = 'Temps mort coaching';
+      } else if(state.mode === 'time'){
+        $('timerDisplay').textContent = formatTime(state.timerValue);
+        $('timerLabel').textContent = 'Temps restant';
+      } else {
+        $('timerDisplay').textContent = `${Math.max(0, state.targetPoints - Math.max(state.scoreA, state.scoreB))}`;
+        $('timerLabel').textContent = 'Points restants avant la cible';
+      }
+      $('timerBtn').textContent = state.mode === 'time'
+        ? (state.coachTimerActive ? 'Coaching en cours' : (state.timerRunning ? 'Pause' : 'Reprise'))
+        : (state.coachTimerActive ? 'Coaching en cours' : 'Match en points');
+      $('timerBtn').disabled = state.mode === 'points' || state.coachTimerActive;
+      $('coach1Btn').style.display = state.coachingMinutes === 1 ? '' : 'none';
+      $('coach2Btn').style.display = state.coachingMinutes === 2 ? '' : 'none';
+      $('coach1Btn').disabled = state.coachingMinutes !== 1 || state.coachTimerActive;
+      $('coach2Btn').disabled = state.coachingMinutes !== 2 || state.coachTimerActive;
+      $('coach1Btn').textContent = 'Coaching 1 min';
+      $('coach2Btn').textContent = 'Coaching 2 min';
+      $('coach1Btn').style.background = '#374151';
+      $('coach2Btn').style.background = '#374151';
+      $('coach1Btn').parentElement.style.display = state.coachingMinutes === 0 ? 'none' : 'grid';
+    }
+
+    function render(){
+      updateInputsDisabled();
+      buildSwatches('swatchesA', 'playerA');
+      buildSwatches('swatchesB', 'playerB');
+      buildChoices('timeChoices', [3,4,5,6,7,8,9,10,11,12,13], state.timeMinutes, (v)=>{ state.timeMinutes = v; if(state.mode==='time' && !state.timerRunning){ state.timerValue = v * 60; } });
+      buildChoices('pointsChoices', [11,12,13,14,15,16,17,18,19,20,21], state.targetPoints, (v)=> state.targetPoints = v);
+      renderCoachingChoices();
+
+      $('tabTime').classList.toggle('active', state.mode === 'time');
+      $('tabPoints').classList.toggle('active', state.mode === 'points');
+      $('timeBox').style.display = state.mode === 'time' ? '' : 'none';
+      $('pointsBox').style.display = state.mode === 'points' ? '' : 'none';
+
+      $('summaryMode').textContent = `Mode : ${state.mode === 'time' ? 'Temps' : 'Points'}`;
+      $('summaryTarget').textContent = state.mode === 'time' ? `Durée : ${state.timeMinutes} min` : `Cible : ${state.targetPoints} points`;
+      $('summaryCoaching').textContent = `Coaching : ${coachingLabel()}`;
+      $('summarySideChange').textContent = `Changement : ${state.autoSideChange ? 'actif' : 'désactivé'}`;
+      $('summaryLock').textContent = state.locked ? 'Saisie verrouillée' : 'Saisie non verrouillée';
+
+      $('cardNameA').textContent = fullName(state.playerA, 'Joueur A');
+      $('cardNameB').textContent = fullName(state.playerB, 'Joueur B');
+      document.querySelector('.info-card.a').style.background = state.playerA.color + '22';
+      document.querySelector('.info-card.b').style.background = state.playerB.color + '22';
+      $('scoreNameA').textContent = fullName(state.playerA, 'Joueur A');
+      $('scoreNameB').textContent = fullName(state.playerB, 'Joueur B');
+      const labelA = firstNameOrFallback(state.playerA, 'Joueur A');
+      const labelB = firstNameOrFallback(state.playerB, 'Joueur B');
+      $('plusA').textContent = `+1 ${labelA}`;
+      $('plusB').textContent = `+1 ${labelB}`;
+      $('scoreA').textContent = state.scoreA;
+      $('scoreB').textContent = state.scoreB;
+      $('scoreNameA').style.color = state.playerA.color;
+      $('scoreNameB').style.color = state.playerB.color;
+      $('scoreSideA').style.background = state.playerA.color + '22';
+      $('scoreSideB').style.background = state.playerB.color + '22';
+      $('scoreA').style.color = state.playerA.color;
+      $('scoreB').style.color = state.playerB.color;
+      $('plusA').style.background = state.playerA.color;
+      $('plusB').style.background = state.playerB.color;
+      $('plusA').style.color = '#fff';
+      $('plusB').style.color = '#fff';
+      $('refDisplay').textContent = `Arbitre : ${fullName(state.referee, '—')}`;
+      $('matchMeta').textContent = state.mode === 'time'
+        ? `Match au temps · ${state.timeMinutes} min · coaching ${coachingLabel()}`
+        : `Match en points · objectif ${state.targetPoints} · coaching ${coachingLabel()}`;
+      $('sideChangeOn').classList.toggle('active', state.autoSideChange);
+      $('sideChangeOff').classList.toggle('active', !state.autoSideChange);
+
+      $('campStartA').value = state.campStartA;
+      refreshFirstServerOptions();
+      arrangeScoreAndControls();
+      updateTimerText();
+      renderTerrain();
+      renderHistory();
+    }
+
+    function persist(){
+      localStorage.setItem('badmintonArbitrageSimpleV1', JSON.stringify({
+        ...state,
+        timerHandle: null
+      }));
+    }
+
+    function restore(){
+      try{
+        const raw = localStorage.getItem('badmintonArbitrageSimpleV1');
+        if(!raw) return;
+        const saved = JSON.parse(raw);
+        Object.assign(state, saved);
+        state.timerHandle = null;
+      }catch(e){ console.error(e); }
+    }
+
+    function captureStep1(){
+      state.referee.last = $('refLast').value.trim();
+      state.referee.first = $('refFirst').value.trim();
+      state.playerA.last = $('aLast').value.trim();
+      state.playerA.first = $('aFirst').value.trim();
+      state.playerB.last = $('bLast').value.trim();
+      state.playerB.first = $('bFirst').value.trim();
+      state.campStartA = $('campStartA').value;
+      state.firstServer = $('firstServer').value;
+      if(state.history.length === 0) state.server = state.firstServer;
+      if(state.mode === 'time' && !state.timerRunning && state.scoreA === 0 && state.scoreB === 0){
+        state.timerValue = state.timeMinutes * 60;
+      }
+    }
+
+    function fillInputs(){
+      $('refLast').value = state.referee.last || '';
+      $('refFirst').value = state.referee.first || '';
+      $('aLast').value = state.playerA.last || '';
+      $('aFirst').value = state.playerA.first || '';
+      $('bLast').value = state.playerB.last || '';
+      $('bFirst').value = state.playerB.first || '';
+    }
+
+    function validateBeforeLock(){
+      captureStep1();
+      if(!state.playerA.first && !state.playerA.last) return 'Renseigne au moins le nom ou le prénom du Joueur A.';
+      if(!state.playerB.first && !state.playerB.last) return 'Renseigne au moins le nom ou le prénom du Joueur B.';
+      if(fullName(state.playerA, 'A') === fullName(state.playerB, 'B')) return 'Les deux joueurs doivent être différents.';
+      return '';
+    }
+
+    function resetMatchStateForNewLock(){
+      state.scoreA = 0;
+      state.scoreB = 0;
+      state.server = state.firstServer;
+      state.history = [];
+      state.timerRunning = false;
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+      state.timerValue = state.timeMinutes * 60;
+      state.coachTimerActive = false;
+      state.coachTimerValue = 0;
+      state.pausedForCoaching = false;
+      state.sideChanged = false;
+    }
+
+
+    function maybeTriggerSideChange(){
+      if(!state.autoSideChange || state.sideChanged) return;
+      if(state.mode === 'time'){
+        const threshold = Math.floor(state.timeMinutes * 60 / 2);
+        if(state.timerValue <= threshold){
+          state.campStartA = state.campStartA === 'left' ? 'right' : 'left';
+          state.sideChanged = true;
+          state.timerRunning = false;
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+          render();
+          persist();
+          setTimeout(()=>setDialog('Changement de côté', 'Mi-temps atteinte : les joueurs changent de côté. Appuie sur Reprise pour relancer le chrono.'), 50);
+        }
+      } else {
+        const threshold = Math.ceil(state.targetPoints / 2);
+        if(Math.max(state.scoreA, state.scoreB) >= threshold){
+          state.campStartA = state.campStartA === 'left' ? 'right' : 'left';
+          state.sideChanged = true;
+          setTimeout(()=>setDialog('Changement de côté', 'Mi-score atteint : les joueurs changent de côté.'), 50);
+        }
+      }
+    }
+
+    function startCoachingTimeout(minutes){
+      if(state.coachTimerActive || state.coachingMinutes !== minutes){ return; }
+      const wasRunning = state.timerRunning;
+      state.pausedForCoaching = wasRunning;
+      state.timerRunning = false;
+      clearInterval(state.timerHandle);
+      state.coachTimerActive = true;
+      state.coachTimerValue = minutes * 60;
+      state.timerHandle = setInterval(()=>{
+        state.coachTimerValue = Math.max(0, state.coachTimerValue - 1);
+        updateTimerText();
+        persist();
+        if(state.coachTimerValue === 0){
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+          state.coachTimerActive = false;
+          const resume = state.pausedForCoaching && state.mode === 'time';
+          state.pausedForCoaching = false;
+          if(resume){
+            toggleTimer();
+          } else {
+            render();
+            persist();
+          }
+          setDialog('Fin du coaching', 'Le temps mort est terminé.');
+        }
+      }, 1000);
+      render();
+      persist();
+    }
+
+    function lockSetup(){
+      const err = validateBeforeLock();
+      if(err){ setDialog('Vérification', err); return; }
+      resetMatchStateForNewLock();
+      state.locked = true;
+      render();
+      persist();
+      setDialog('Saisie verrouillée', 'La rencontre est prête. Tu peux passer à l\'étape 2.');
+    }
+
+    function unlockSetup(){
+      state.locked = false;
+      state.timerRunning = false;
+      state.coachTimerActive = false;
+      state.coachTimerValue = 0;
+      state.pausedForCoaching = false;
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+      render();
+      persist();
+    }
+
+    function goStep2(){
+      captureStep1();
+      if(!state.locked){ setDialog('Accès refusé', 'Il faut verrouiller la saisie avant d\'accéder à l\'arbitrage.'); return; }
+      showPage('step2');
+      render();
+    }
+
+    function registerPoint(player){
+      if(player === 'A') state.scoreA += 1; else state.scoreB += 1;
+      state.server = player;
+      state.history.push({
+        action: `Point ${fullName(player === 'A' ? state.playerA : state.playerB, player === 'A' ? 'Joueur A' : 'Joueur B')}`,
+        score: `${state.scoreA} - ${state.scoreB}`,
+        service: currentServerName()
+      });
+      maybeTriggerSideChange();
+      if(matchReachedTarget()){
+        state.timerRunning = false;
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+        setTimeout(()=>setDialog('Fin du match', `Objectif atteint : ${state.targetPoints} points.`), 50);
+      }
+      render();
+      persist();
+    }
+
+    function undoLast(){
+      if(state.history.length === 0){ setDialog('Correction', 'Aucun point à retirer.'); return; }
+      const last = state.history.pop();
+      if(last.action.includes('Point') && last.action.includes(fullName(state.playerA, 'Joueur A'))) {
+        state.scoreA = Math.max(0, state.scoreA - 1);
+      } else {
+        state.scoreB = Math.max(0, state.scoreB - 1);
+      }
+      state.server = state.history.length ? (state.history[state.history.length - 1].service === fullName(state.playerA, 'Joueur A') ? 'A' : 'B') : state.firstServer;
+      render();
+      persist();
+    }
+
+    function toggleTimer(){
+      if(state.mode !== 'time') return;
+      if(state.timerValue <= 0){
+        state.timerValue = state.timeMinutes * 60;
+      }
+      if(state.timerRunning){
+        state.timerRunning = false;
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      } else {
+        state.timerRunning = true;
+        state.timerHandle = setInterval(()=>{
+          state.timerValue = Math.max(0, state.timerValue - 1);
+          maybeTriggerSideChange();
+          updateTimerText();
+          persist();
+          if(state.timerValue === 0){
+            state.timerRunning = false;
+            clearInterval(state.timerHandle);
+            state.timerHandle = null;
+            setDialog('Fin du temps', 'Le temps du match est écoulé.');
+          }
+        }, 1000);
+      }
+      render();
+      persist();
+    }
+
+    $('goStep1').addEventListener('click', ()=>{ showPage('step1'); fillInputs(); render(); });
+    $('goStep2').addEventListener('click', goStep2);
+    $('toStep2Btn').addEventListener('click', goStep2);
+    $('backHome1').addEventListener('click', ()=> showPage('home'));
+    $('backHomeSticky').addEventListener('click', ()=> showPage('home'));
+    $('lockBtn').addEventListener('click', lockSetup);
+    $('unlockBtn').addEventListener('click', unlockSetup);
+    $('plusA').addEventListener('click', ()=> registerPoint('A'));
+    $('plusB').addEventListener('click', ()=> registerPoint('B'));
+    $('undoBtn').addEventListener('click', undoLast);
+    $('timerBtn').addEventListener('click', toggleTimer);
+    $('coach1Btn').addEventListener('click', ()=> { if(state.coachingMinutes === 1) startCoachingTimeout(1); });
+    $('coach2Btn').addEventListener('click', ()=> { if(state.coachingMinutes === 2) startCoachingTimeout(2); });
+    $('tabTime').addEventListener('click', ()=>{ state.mode = 'time'; state.sideChanged = false; if(!state.timerRunning) state.timerValue = state.timeMinutes * 60; render(); persist(); });
+    $('tabPoints').addEventListener('click', ()=>{ state.mode = 'points'; state.sideChanged = false; state.timerRunning = false; clearInterval(state.timerHandle); state.timerHandle = null; render(); persist(); });
+    $('sideChangeOn').addEventListener('click', ()=>{ state.autoSideChange = true; render(); persist(); });
+    $('sideChangeOff').addEventListener('click', ()=>{ state.autoSideChange = false; render(); persist(); });
+
+    renderCoachingChoices();
+
+    ['refLast','refFirst','aLast','aFirst','bLast','bFirst'].forEach(id=>{
+      $(id).addEventListener('input', ()=>{ captureStep1(); render(); persist(); });
+    });
+    $('campStartA').addEventListener('change', ()=>{ captureStep1(); render(); persist(); });
+    $('firstServer').addEventListener('change', ()=>{ captureStep1(); state.server = $('firstServer').value; render(); persist(); });
+
+    restore();
+    fillInputs();
+    render();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+    }
+  </script>
+</body>
+</html>

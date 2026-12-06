@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f3f5f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Nuage de points Badminton</title>
+  <style>
+    :root{
+      --bg:#f7f7f2;
+      --card:#fff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --accent:#0f766e;
+      --shadow:0 10px 30px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      height:100%;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    body{overflow:hidden}
+    button,select,input[type="text"],input[type="color"]{
+      border:0;
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:800;
+      font-size:14px;
+      background:#e5e7eb;
+      color:#111827;
+      min-height:42px;
+    }
+    button{cursor:pointer}
+    button.primary{background:var(--accent);color:white}
+    button.danger{background:#fee2e2;color:#991b1b}
+    button.active{outline:4px solid #facc15}
+    button.small{padding:7px 9px;min-height:34px;font-size:12px}
+    .hidden{display:none!important}
+
+    .menu{
+      height:100dvh;
+      padding:18px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255,255,255,.80), transparent 24%),
+        radial-gradient(circle at 86% 18%, rgba(245,158,11,.18), transparent 30%),
+        linear-gradient(135deg,#071f4d 0%,#0f3f7f 48%,#0f766e 100%);
+    }
+    .menuCard{
+      width:min(780px,96vw);
+      background:rgba(255,255,255,.94);
+      border:1px solid rgba(255,255,255,.75);
+      border-radius:32px;
+      box-shadow:0 24px 70px rgba(4,32,45,.30);
+      padding:30px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:center;
+      text-align:center;
+      backdrop-filter:blur(10px);
+    }
+    .menuCard img{
+      width:138px;
+      height:138px;
+      object-fit:contain;
+      border-radius:24px;
+      background:white;
+      padding:8px;
+      box-shadow:0 10px 28px rgba(15,63,95,.16);
+    }
+    .menuCard h1{
+      margin:0;
+      font-size:clamp(27px,4vw,44px);
+      color:#0f3f5f;
+      letter-spacing:-.03em;
+    }
+    .menuBtns{
+      display:grid;
+      gap:14px;
+      width:min(540px,100%);
+    }
+    .menuBtns button{
+      position:relative;
+      overflow:hidden;
+      font-size:18px;
+      padding:18px 20px;
+      border-radius:22px;
+      color:#fff;
+      background:linear-gradient(135deg,#0f766e,#164e63);
+      box-shadow:0 12px 26px rgba(15,118,110,.24);
+      border:1px solid rgba(255,255,255,.35);
+      transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    }
+    .menuBtns button:hover{
+      transform:translateY(-2px);
+      box-shadow:0 16px 32px rgba(15,118,110,.32);
+      filter:saturate(1.08);
+    }
+    .menuBtns button:nth-child(2){background:linear-gradient(135deg,#2563eb,#0f766e)}
+    .menuBtns button:nth-child(3){background:linear-gradient(135deg,#7c3aed,#0f766e)}
+    .signature{
+      position:absolute;
+      right:16px;
+      bottom:12px;
+      color:rgba(255,255,255,.88);
+      font-size:13px;
+      font-weight:800;
+      text-shadow:0 2px 8px rgba(0,0,0,.22);
+    }
+
+    .app{
+      height:100dvh;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:8px;
+      padding:8px;
+    }
+    header{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+      align-items:center;
+      background:var(--card);
+      border-radius:16px;
+      padding:8px;
+      box-shadow:var(--shadow);
+    }
+    .titleBlock{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .titleBlock img{
+      width:46px;
+      height:46px;
+      object-fit:contain;
+      border-radius:8px;
+    }
+    h1{
+      font-size:clamp(15px,2vw,22px);
+      margin:0;
+      font-weight:900;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .playerNames{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:4px;
+    }
+    .playerNames input{
+      width:100%;
+      min-height:36px;
+      padding:8px 10px;
+      background:#f3f4f6;
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      justify-content:flex-end;
+    }
+    main{
+      min-height:0;
+      display:grid;
+      grid-template-columns:1fr 330px;
+      gap:8px;
+    }
+    .courtWrap,.panel{
+      background:var(--card);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      min-height:0;
+    }
+    .courtWrap{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:8px;
+      overflow:hidden;
+      touch-action:none;
+    }
+    .courtWrap.blue{
+      background:#2d9bf0;
+    }
+    svg{
+      width:100%;
+      height:100%;
+      display:block;
+      background:white;
+      border-radius:12px;
+      touch-action:none;
+      user-select:none;
+      z-index:1;
+    }
+    .blue svg{background:#2d9bf0}
+    .panel{
+      overflow:auto;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .card{
+      background:#f9fafb;
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:10px;
+    }
+    .card h2{
+      font-size:16px;
+      margin:0 0 8px;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+    .stat{
+      background:white;
+      border-radius:12px;
+      border:1px solid #e5e7eb;
+      padding:10px;
+    }
+    .stat b{
+      display:block;
+      font-size:22px;
+      color:var(--accent);
+    }
+    .legend{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .row{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .dotSample{
+      display:inline-block;
+      border-radius:999px;
+      margin-right:6px;
+      vertical-align:middle;
+    }
+    .normal{width:10px;height:10px;background:#111}
+    .score{width:18px;height:18px;background:#111}
+    .addShotGrid{
+      display:grid;
+      grid-template-columns:minmax(110px,1fr) 58px minmax(86px,auto);
+      gap:6px;
+      align-items:center;
+      margin-top:8px;
+    }
+    #addShotBtn{
+      background:#0f766e;
+      color:white;
+      box-shadow:0 6px 14px rgba(15,118,110,.22);
+    }
+    @media (max-width:900px){
+      .app{padding:6px}
+      header{grid-template-columns:1fr}
+      .toolbar{justify-content:flex-start}
+      main{grid-template-columns:1fr;grid-template-rows:1fr auto}
+      .panel{
+        max-height:44dvh;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+      }
+    }
+    @media (orientation:portrait) and (max-width:700px){
+      header{display:none}
+      .app{padding:4px}
+      main{gap:4px}
+      .panel{max-height:44dvh;grid-template-columns:1fr 1fr;padding:8px}
+      button,select,input{font-size:12px;min-height:36px;padding:8px}
+    }
+  </style>
+</head>
+<body>
+  <section id="menu" class="menu">
+    <div class="menuCard">
+      <img src="icon-192.png" alt="Logo N'EPS numérique">
+      <h1>Nuage de points Badminton</h1>
+      <div class="menuBtns">
+        <button data-mode="identique">Version Remplacement à l'identique</button>
+        <button data-mode="progres">Version Amélioration Progrès</button>
+        <button data-mode="innovation">Version Innovation</button>
+      </div>
+    </div>
+    <div class="signature">By Quentin Delisle</div>
+  </section>
+
+  <div id="app" class="app hidden">
+    <header>
+      <div>
+        <div class="titleBlock">
+          <img src="icon-192.png" alt="Logo N'EPS numérique">
+          <h1 id="appTitle">Nuage de points Badminton</h1>
+        </div>
+        <div class="playerNames">
+          <input id="leftName" type="text" placeholder="Prénom joueur camp gauche">
+          <input id="rightName" type="text" placeholder="Prénom joueur camp droit">
+        </div>
+      </div>
+      <div class="toolbar">
+        <select id="shotType" title="Type de frappe"></select>
+        <button id="halfBtn" class="primary">Camp observé : droite</button>
+        <button id="undoBtn">Annuler</button>
+        <button id="resetBtn" class="danger">Effacer</button>
+        <button id="menuBtn">Menu</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="courtWrap" class="courtWrap">
+        <svg id="court" viewBox="0 0 1340 610" preserveAspectRatio="xMidYMid meet" aria-label="Terrain de badminton">
+          <rect x="0" y="0" width="1340" height="610" fill="transparent"></rect>
+
+          <g id="netStyled" class="hidden">
+            <line x1="670" y1="10" x2="670" y2="600" stroke="#111" stroke-width="7"></line>
+            <circle cx="670" cy="10" r="7" fill="#111"></circle>
+            <circle cx="670" cy="600" r="7" fill="#111"></circle>
+          </g>
+
+          <g stroke="#111" stroke-width="5" fill="none" stroke-linecap="square">
+            <!-- Contour extérieur -->
+            <rect x="10" y="10" width="1320" height="590"></rect>
+
+            <!-- Couloirs latéraux haut et bas -->
+            <line x1="10" y1="55" x2="1330" y2="55"></line>
+            <line x1="10" y1="555" x2="1330" y2="555"></line>
+
+            <!-- Lignes verticales -->
+            <line x1="82" y1="10" x2="82" y2="600"></line>
+            <line x1="468" y1="10" x2="468" y2="600"></line>
+            <line id="netDashed" x1="670" y1="10" x2="670" y2="600" stroke-dasharray="16 16"></line>
+            <line x1="872" y1="10" x2="872" y2="600"></line>
+            <line x1="1258" y1="10" x2="1258" y2="600"></line>
+
+            <!-- Ligne horizontale centrale : présente du fond à la ligne de service, absente dans la zone avant proche du filet -->
+            <line x1="10" y1="305" x2="468" y2="305"></line>
+            <line x1="872" y1="305" x2="1330" y2="305"></line>
+          </g>
+<g font-size="32" font-weight="900" text-anchor="middle" fill="#0f172a">
+            <text id="leftLabel" x="340" y="40"></text>
+            <text id="rightLabel" x="1000" y="40"></text>
+          </g>
+          <g id="hullLayer"></g>
+          <g id="pointsLayer"></g>
+        </svg>
+      </section>
+
+      <aside class="panel">
+        <div class="card">
+          <h2>Observation</h2>
+          <div class="legend">
+            Appui court : <span class="dotSample normal"></span> frappe<br>
+            Appui long : <span class="dotSample score"></span> frappe marquée
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button id="halfBtn2" class="small primary">Changer de camp</button>
+            <button id="fullscreenBtn" class="small">Plein écran</button>
+          </div>
+        </div>
+
+        <div id="statsCard" class="card">
+          <h2>Statistiques</h2>
+          <div id="statsBox" class="stats"></div>
+        </div>
+
+        <div class="card">
+          <h2>Types de frappes</h2>
+          <div id="shotButtons" class="row"></div>
+          <div id="innovationTools" class="hidden">
+            <div class="addShotGrid">
+              <input id="newShotName" type="text" placeholder="Nouvelle frappe">
+              <input id="newShotColor" type="color" value="#9333ea">
+              <button id="addShotBtn" class="small primary">Valider</button>
+            </div>
+            <div class="legend" style="margin-top:8px">Filtrer l'affichage :</div>
+            <div id="filterButtons" class="row" style="margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Données</h2>
+          <div class="row">
+            <button id="exportBtn" class="small">Exporter JSON</button>
+            <button id="csvBtn" class="small">Exporter CSV</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<script>
+(() => {
+  const menu=document.getElementById('menu'), app=document.getElementById('app');
+  const svg=document.getElementById('court'), pointsLayer=document.getElementById('pointsLayer'), hullLayer=document.getElementById('hullLayer');
+  const shotType=document.getElementById('shotType'), halfBtn=document.getElementById('halfBtn'), halfBtn2=document.getElementById('halfBtn2');
+  const courtWrap=document.getElementById('courtWrap'), statsCard=document.getElementById('statsCard'), statsBox=document.getElementById('statsBox');
+  const shotButtons=document.getElementById('shotButtons'), innovationTools=document.getElementById('innovationTools'), filterButtons=document.getElementById('filterButtons');
+  const leftName=document.getElementById('leftName'), rightName=document.getElementById('rightName'), leftLabel=document.getElementById('leftLabel'), rightLabel=document.getElementById('rightLabel');
+
+  const court={left:10,right:1330,top:10,bottom:600,playableTop:55,playableBottom:555,net:670};
+  let mode=localStorage.getItem('bad_mode')||null;
+  let observedHalf=localStorage.getItem('bad_obs_half')||'right';
+  let points=JSON.parse(localStorage.getItem('bad_points_v5')||'[]');
+  let shotDefs=JSON.parse(localStorage.getItem('bad_shots_v5')||'null')||[
+    {id:'frappe',name:'Frappe',color:'#111111'},
+    {id:'amorti',name:'Amorti',color:'#dc2626'},
+    {id:'smash',name:'Smash',color:'#2563eb'}
+  ];
+  let filter='all', pressTimer=null, start=null, longPress=false;
+
+  function save(){
+    localStorage.setItem('bad_points_v5',JSON.stringify(points));
+    localStorage.setItem('bad_obs_half',observedHalf);
+    localStorage.setItem('bad_shots_v5',JSON.stringify(shotDefs));
+    localStorage.setItem('bad_mode',mode||'');
+    localStorage.setItem('bad_left_name',leftName.value);
+    localStorage.setItem('bad_right_name',rightName.value);
+  }
+  function slug(s){
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'frappe';
+  }
+  function allowedShots(){
+    return mode==='innovation'?shotDefs:shotDefs.filter(s=>s.id==='frappe');
+  }
+  function bestText(hex){
+    const h=hex.replace('#','');
+    const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+    return (r*299+g*587+b*114)/1000>150?'#111827':'#fff';
+  }
+
+  function setMode(m){
+    mode=m;
+    localStorage.setItem('bad_mode',mode);
+    menu.classList.add('hidden');
+    app.classList.remove('hidden');
+    document.getElementById('appTitle').textContent =
+      m==='identique' ? "Remplacement à l'identique" :
+      m==='progres' ? "Amélioration Progrès" :
+      "Innovation";
+
+    statsCard.classList.toggle('hidden',m==='identique');
+    courtWrap.classList.toggle('blue',m==='progres'||m==='innovation');
+    document.getElementById('netStyled').classList.toggle('hidden',m==='identique');
+    document.getElementById('netDashed').classList.toggle('hidden',m!=='identique');
+    innovationTools.classList.toggle('hidden',m!=='innovation');
+    buildShotUI();
+    render();
+  }
+
+  document.querySelectorAll('.menuBtns button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  document.getElementById('menuBtn').onclick=()=>{app.classList.add('hidden');menu.classList.remove('hidden')};
+
+  function buildShotUI(){
+    shotType.innerHTML='';
+    shotButtons.innerHTML='';
+    filterButtons.innerHTML='';
+    const list=allowedShots();
+
+    list.forEach(s=>{
+      const opt=document.createElement('option');
+      opt.value=s.id;
+      opt.textContent=s.name;
+      shotType.appendChild(opt);
+
+      const btn=document.createElement('button');
+      btn.className='small shotQuick';
+      btn.dataset.type=s.id;
+      btn.textContent=s.name;
+      btn.style.background=s.color;
+      btn.style.color=bestText(s.color);
+      btn.onclick=()=>{shotType.value=s.id;render()};
+      shotButtons.appendChild(btn);
+    });
+
+    if(!list.some(s=>s.id===shotType.value)) shotType.value='frappe';
+
+    if(mode==='innovation'){
+      [{id:'all',name:'Tout afficher',color:'#e5e7eb'},...shotDefs].forEach(s=>{
+        const btn=document.createElement('button');
+        btn.className='small filterBtn';
+        btn.dataset.filter=s.id;
+        btn.textContent=s.name;
+        if(s.id!=='all'){
+          btn.style.background=s.color;
+          btn.style.color=bestText(s.color);
+        }
+        btn.onclick=()=>{filter=s.id;render()};
+        filterButtons.appendChild(btn);
+      });
+    }
+  }
+
+  leftName.value=localStorage.getItem('bad_left_name')||'';
+  rightName.value=localStorage.getItem('bad_right_name')||'';
+  leftName.oninput=()=>{save();render()};
+  rightName.oninput=()=>{save();render()};
+
+  function svgPoint(evt){
+    const pt=svg.createSVGPoint();
+    pt.x=evt.clientX;
+    pt.y=evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function inCourt(p){
+    return p.x>=court.left&&p.x<=court.right&&p.y>=court.top&&p.y<=court.bottom;
+  }
+  function inObservedHalf(p){
+    return observedHalf==='right'?p.x>=court.net&&p.x<=court.right:p.x>=court.left&&p.x<=court.net;
+  }
+  function lateralFault(p){
+    return p.y<court.playableTop||p.y>court.playableBottom;
+  }
+  function currentPlayable(){
+    return observedHalf==='right'
+      ? {x1:court.net,x2:court.right,y1:court.playableTop,y2:court.playableBottom}
+      : {x1:court.left,x2:court.net,y1:court.playableTop,y2:court.playableBottom};
+  }
+  function addPoint(p,scored){
+    if(!inCourt(p)||!inObservedHalf(p))return;
+    const def=shotDefs.find(s=>s.id===shotType.value)||shotDefs[0];
+    points.push({
+      x:+p.x.toFixed(1),
+      y:+p.y.toFixed(1),
+      scored:!!scored,
+      type:def.id,
+      name:def.name,
+      color:def.color,
+      fault:lateralFault(p),
+      t:new Date().toISOString(),
+      half:observedHalf
+    });
+    save();
+    render();
+  }
+  function convexHull(pts){
+    if(pts.length<3)return pts;
+    const sorted=[...pts].sort((a,b)=>a.x===b.x?a.y-b.y:a.x-b.x);
+    const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+    const lower=[];
+    for(const p of sorted){
+      while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();
+      lower.push(p);
+    }
+    const upper=[];
+    for(let i=sorted.length-1;i>=0;i--){
+      const p=sorted[i];
+      while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();
+      upper.push(p);
+    }
+    upper.pop();
+    lower.pop();
+    return lower.concat(upper);
+  }
+  function polygonArea(poly){
+    if(poly.length<3)return 0;
+    let a=0;
+    for(let i=0;i<poly.length;i++){
+      const j=(i+1)%poly.length;
+      a+=poly[i].x*poly[j].y-poly[j].x*poly[i].y;
+    }
+    return Math.abs(a)/2;
+  }
+  function stat(label,value){
+    return `<div class="stat"><b>${value}</b>${label}</div>`;
+  }
+
+  function render(){
+    pointsLayer.innerHTML='';
+    hullLayer.innerHTML='';
+    leftLabel.textContent=leftName.value||'';
+    rightLabel.textContent=rightName.value||'';
+    halfBtn.textContent='Camp observé : '+(observedHalf==='right'?'droite':'gauche');
+
+    const shown=points.filter(p=>filter==='all'||p.type===filter);
+    const validObserved=points.filter(p=>!p.fault&&(observedHalf==='right'?p.x>=court.net:p.x<=court.net));
+    const hull=convexHull(validObserved);
+
+    if(hull.length>=3&&mode!=='identique'){
+      const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+      poly.setAttribute('points',hull.map(p=>`${p.x},${p.y}`).join(' '));
+      poly.setAttribute('fill','#0f766e');
+      poly.setAttribute('opacity','.18');
+      poly.setAttribute('stroke','#0f766e');
+      poly.setAttribute('stroke-width','4');
+      hullLayer.appendChild(poly);
+    }
+
+    shown.forEach(p=>{
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',p.x);
+      c.setAttribute('cy',p.y);
+      c.setAttribute('r',p.scored?14:7);
+      c.setAttribute('fill',p.color||'#111');
+      c.setAttribute('opacity',p.fault?'.45':'.92');
+      c.setAttribute('stroke','#fff');
+      c.setAttribute('stroke-width','3');
+      g.appendChild(c);
+
+      if(p.fault){
+        const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x',p.x);
+        t.setAttribute('y',p.y+5);
+        t.setAttribute('font-size','28');
+        t.setAttribute('font-weight','900');
+        t.setAttribute('text-anchor','middle');
+        t.setAttribute('fill','#dc2626');
+        t.textContent='×';
+        g.appendChild(t);
+      }
+      pointsLayer.appendChild(g);
+    });
+
+    const play=currentPlayable();
+    const playableArea=(play.x2-play.x1)*(play.y2-play.y1);
+    const usedArea=polygonArea(hull);
+    const percent=Math.min(100,Math.round(usedArea/playableArea*100));
+
+    if(mode==='progres'){
+      statsBox.innerHTML=stat('espace utilisé',percent+'%');
+      statsBox.style.gridTemplateColumns='1fr';
+    } else if(mode==='innovation'){
+      const total=points.length||0;
+      const blocks=[stat('espace utilisé',percent+'%'),stat('points joués',total)];
+      shotDefs.forEach(s=>{
+        const n=points.filter(p=>p.type===s.id).length;
+        blocks.push(stat(s.name,total?`${n}/${total}`:'0/0'));
+      });
+      statsBox.innerHTML=blocks.join('');
+      statsBox.style.gridTemplateColumns='1fr 1fr';
+    }
+
+    document.querySelectorAll('.shotQuick').forEach(b=>b.classList.toggle('active',b.dataset.type===shotType.value));
+    document.querySelectorAll('.filterBtn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+  }
+
+  svg.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    start=svgPoint(e);
+    longPress=false;
+    clearTimeout(pressTimer);
+    pressTimer=setTimeout(()=>{longPress=true;addPoint(start,true)},520);
+  });
+  svg.addEventListener('pointerup',e=>{
+    e.preventDefault();
+    clearTimeout(pressTimer);
+    if(start&&!longPress)addPoint(start,false);
+    start=null;
+  });
+  svg.addEventListener('pointerleave',()=>clearTimeout(pressTimer));
+  svg.addEventListener('contextmenu',e=>e.preventDefault());
+
+  function toggleHalf(){
+    observedHalf=observedHalf==='right'?'left':'right';
+    save();
+    render();
+  }
+  halfBtn.onclick=toggleHalf;
+  halfBtn2.onclick=toggleHalf;
+
+  document.getElementById('undoBtn').onclick=()=>{points.pop();save();render()};
+  document.getElementById('resetBtn').onclick=()=>{if(confirm('Effacer tous les points ?')){points=[];save();render()}};
+  shotType.onchange=render;
+
+  document.getElementById('fullscreenBtn').onclick=async()=>{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();
+    else await document.exitFullscreen?.();
+  };
+
+  document.getElementById('addShotBtn').onclick=()=>{
+    const name=document.getElementById('newShotName').value.trim();
+    if(!name)return;
+    let id=slug(name),i=2;
+    while(shotDefs.some(s=>s.id===id)){id=slug(name)+'_'+i++}
+    shotDefs.push({id,name,color:document.getElementById('newShotColor').value});
+    shotType.value=id;
+    filter='all';
+    document.getElementById('newShotName').value='';
+    save();
+    buildShotUI();
+    shotType.value=id;
+    render();
+  };
+
+  function download(name,content,mime){
+    const blob=new Blob([content],{type:mime});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  document.getElementById('exportBtn').onclick=()=>download('nuage_points_badminton.json',JSON.stringify({mode,observedHalf,leftName:leftName.value,rightName:rightName.value,shotDefs,points},null,2),'application/json');
+  document.getElementById('csvBtn').onclick=()=>{
+    const head='date;mode;camp_observe;joueur_gauche;joueur_droit;type;x;y;marque;faute_laterale\n';
+    const rows=points.map(p=>[p.t,mode,observedHalf,leftName.value,rightName.value,p.name||p.type,p.x,p.y,p.scored?'oui':'non',p.fault?'oui':'non'].join(';')).join('\n');
+    download('nuage_points_badminton.csv',head+rows,'text/csv;charset=utf-8');
+  };
+
+  if('serviceWorker'in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+  }
+  if(mode)setMode(mode);
+  else buildShotUI();
+})();
+</script>
+</body>
+</html>
