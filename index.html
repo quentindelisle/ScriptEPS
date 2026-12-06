@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans"
 header{background:#204DB9;color:#fff;padding:14px max(5vw,16px);border-bottom:6px solid #2C9468;display:flex;align-items:center;gap:14px}
 header img{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 2px 6px #0004}
 header h1{margin:0;font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-weight:800}
-main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+main{max-width:1520px;margin:0 auto;padding:22px 16px 60px}
 .prog{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-weight:700;color:var(--mute);font-size:15px}
 .prog div{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
@@ -38,6 +38,8 @@ h2.q{margin:0 0 6px;font-size:clamp(24px,4vw,32px);line-height:1.15;font-weight:
 .opt[aria-pressed=true]{border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 2px var(--blue) inset}
 .opt small{font-weight:400;color:var(--mute);font-size:14px;line-height:1.35}
 .icos{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:8px}.icos .opt{min-height:0;padding:8px 6px;gap:4px;font-size:.8rem}.opt img{width:76px;height:76px;border-radius:14px}
+.tag{font-style:normal;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#2C9468;padding:3px 10px;border-radius:999px;margin-top:-2px}
+.annul{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin:18px auto 0;padding:10px 20px;border:2px solid #D0161B;border-radius:12px;color:#D0161B;font-weight:700;background:#fff}.annul:hover{background:#D0161B;color:#fff}
 .opt svg{width:52px;height:52px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .opt[aria-pressed=true] svg{stroke:var(--green)}
 .on2 .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -55,7 +57,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px soli
 .recap button{font:inherit;font-size:14px;font-weight:700;color:var(--blue);background:none;border:0;cursor:pointer;min-height:44px;padding:0 8px}
 pre{margin:14px 0 0;max-height:50vh;overflow:auto;white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:14px}
 .ok{color:var(--green);font-weight:800}
-footer{text-align:right;font-size:15px;padding:4px 16px 24px;max-width:760px;margin:0 auto}
+footer{text-align:right;font-size:15px;padding:4px 16px 24px;max-width:1520px;margin:0 auto}
 .sig{display:inline-block;position:relative;overflow:hidden;padding:10px 22px;border-radius:14px;font-weight:800;letter-spacing:.03em;color:#fff;
   background:linear-gradient(180deg,#3a67d6 0%,#204DB9 55%,#183b8f 100%);border:2px solid #2C9468;
   text-shadow:0 1px 0 #0f2a6b,0 2px 0 #0f2a6b,0 3px 4px #0007;
@@ -127,7 +129,8 @@ const ON = [{ v:'oui', l:'Oui', ico:'oui' }, { v:'non', l:'Non', ico:'non' }];
 const Q = [
   { id:'type', titre:'Quelle appli veux-tu créer ?', type:'choix', options:[
     { v:'outil', l:'Une appli Outil', d:'Pour une situation précise : chrono de zone, compteur de score…', ico:'outil' },
-    { v:'cycle', l:'Une appli Cycle', d:'Pour suivre la classe sur plusieurs leçons, avec les tablettes élèves.', ico:'cycle' } ] },
+    { v:'cycle', l:'Une appli Cycle', tag:'Mode Expert', d:'Pour suivre la classe sur plusieurs leçons, avec les tablettes élèves.', ico:'cycle' } ] },
+  { id:'besoin', titre:'Quel est ton besoin, en quelques lignes ?', aide:'Ce qui te manque aujourd\'hui en cours, avec tes mots.', type:'zone', ph:'En demi-fond, je n\'arrive pas à suivre les temps de passage de 24 élèves en même temps…' },
   { id:'nom', titre:'Comment s\'appelle ton appli ?', aide:'Un nom court, que les élèves reconnaîtront.', type:'texte', ph:'Chrono de zone', ex:['Chrono de zone','Score volley','Les aventuriers du rail'] },
   { id:'apsa', titre:'Pour quelle activité ?', type:'texte', ph:'Demi-fond', aide:'L\'appli te proposera ensuite des idées propres à cette activité.', ex:['Demi-fond','Badminton','Course d\'orientation','Natation','Escalade','Danse','Acrosport','Handball','Musculation'] },
   { id:'idees', si:a=>!!sport(), titre:'Ce que font souvent les applis de ', titreF:a=>'Ce que proposent souvent les applis de ' + sport().n.toLowerCase(), aide:'Repéré dans les applis de collègues sur La Forge. Touche ce qui t\'intéresse, ou passe.', type:'multi',
@@ -330,6 +333,16 @@ const SPORTS = [
 /* Applis de Quentin à prendre comme modèles, par famille d'outil (dossier C:\Applis\Repository Script EPS). */
 /* Adresses en ligne. KIT_URL : à remplir quand le Kit N'EPS sera publié (La Forge, groupe N'EPS). */
 /* Kit N'EPS : dépôt GitHub de Quentin Delisle. Le zip le plus récent est trouvé par la liste des fichiers. */
+/* Compteur anonyme GoatCounter (sans cookie, sans donnée personnelle). Mettre ici le code choisi sur goatcounter.com ; vide = aucun comptage. */
+const COMPTEUR = '';
+function compter(chemin, titre) {
+  if (!COMPTEUR || /claude|localhost|^$/.test(location.hostname)) return;
+  const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count(chemin ? { path:chemin, title:titre, event:true } : {});
+  if (window.goatcounter && window.goatcounter.count) return go();
+  if (!document.getElementById('gc')) { const sc = document.createElement('script'); sc.id = 'gc'; sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+    sc.dataset.goatcounter = 'https://' + COMPTEUR + '.goatcounter.com/count'; if (chemin) sc.dataset.goatcounterSettings = '{"no_onload":true}'; sc.onload = go; document.head.append(sc); }
+}
+setTimeout(() => { compter(); if (COMPTEUR) $('footer').insertAdjacentHTML('beforeend', '<small style="display:block;margin-top:10px;color:var(--mute)">Fréquentation comptée anonymement, sans cookie.</small>'); }, 0);
 const KIT_REPO = 'quentindelisle/Conception';
 const KIT_DOSSIER = "Kit%20N%27EPS";
 const KIT_PAGE = 'https://github.com/' + KIT_REPO + '/tree/main/' + KIT_DOSSIER;
@@ -381,6 +394,8 @@ const libelle = (q, v) => (opts(q).find(o => o.v === v) || {}).l || v;
 const repTxt = q => { const v = A[q.id]; if (q.type === 'deroule') return v ? [v.avant, v.pendant, v.apres].filter(Boolean).join(' / ') : 'Pas de réponse'; if (v == null || v === '' || (Array.isArray(v) && !v.length)) return 'Pas de réponse';
   return q.options ? [].concat(v).map(x => libelle(q, x)).join(', ') : String(v); };
 
+function armerRaz() { const b = $('#raz'); if (!b) return; let arme = false;
+  b.addEventListener('click', () => { if (!arme) { arme = true; b.textContent = 'Sûr ? Touche encore pour tout effacer'; setTimeout(() => { if (b.isConnected) { arme = false; b.textContent = 'Tout annuler et retourner à l\'accueil'; } }, 4000); return; } A = {}; pos = 0; afficher(); }); }
 function afficher() {
   const L = liste(); if (pos > L.length) pos = L.length;
   const fin = pos === L.length;
@@ -391,7 +406,7 @@ function afficher() {
   let corps = '';
   if (q.options) corps = `<div class="opts ${q.cls || ''}" role="group">${opts(q).map(o => {
       const on = q.type === 'multi' ? (v || []).includes(o.v) : v === o.v;
-      return `<button class="opt" data-v="${o.v}" aria-pressed="${on}">${o.img ? `<img src="${o.img}" alt="" loading="lazy">` : o.sw ? sw(o.sw) : ico(o.ico)}<span>${esc(o.l)}</span>${o.d ? `<small>${esc(o.d)}</small>` : ''}</button>`; }).join('')}</div>`;
+      return `<button class="opt" data-v="${o.v}" aria-pressed="${on}"${o.d ? ` title="${esc(o.d)}"` : ''}>${o.img ? `<img src="${o.img}" alt="" loading="lazy">` : o.sw ? sw(o.sw) : ico(o.ico)}<span>${esc(o.l)}</span>${o.tag ? `<em class="tag">${esc(o.tag)}</em>` : ''}</button>`; }).join('')}</div>`;
   else if (q.type === 'fichier') corps = `<label class="b l" style="display:inline-block;margin-bottom:12px">Choisir un fichier<input type="file" id="fic" accept=".xlsx,.xls,.ods,.csv,.txt" style="position:absolute;opacity:0;width:1px;height:1px"></label> <span id="ficNom" class="ok">${esc(A.baremeNom || '')}</span>
     <textarea id="champ" placeholder="Performance ; points&#10;12'00 ; 20&#10;12'30 ; 18">${esc(v || '')}</textarea>`;
   else if (q.type === 'deroule') { if (!v) A[q.id] = proposer(); const d = A[q.id];
@@ -403,7 +418,8 @@ function afficher() {
   const suite = q.type === 'choix' ? '' : `<button class="b" id="next">${q.type === 'multi' && !(v || []).length ? 'Passer' : 'Suivant'}</button>`;
   $('#ecran').innerHTML = `<h2 class="bandeau">${A.type === 'outil' ? 'Appli Outil' : A.type === 'cycle' ? 'Appli Cycle' : 'Nouvelle appli'}</h2>
     <div class="carte ${q.on2 ? 'on2' : ''}"><h2 class="q">${esc(q.titreF ? q.titreF(A) : q.titre)}</h2><p class="aide">${esc(q.aide || '')}</p>${corps}
-    <div class="nav"><button class="b l" id="prev" ${pos ? '' : 'disabled'}>Retour</button>${suite}</div></div>`;
+    <div class="nav"><button class="b l" id="prev" ${pos ? '' : 'disabled'}>Retour</button>${suite}</div>${pos ? '<button type="button" class="annul" id="raz">Tout annuler et retourner à l\'accueil</button>' : ''}</div>`;
+  armerRaz();
   const ch = $('#champ');
   if (ch) { if (q.type === 'nombre' && A[q.id] == null) A[q.id] = String(q.def);
     ch.focus(); ch.addEventListener('input', () => { A[q.id] = ch.value.trim(); store(); });
@@ -459,7 +475,7 @@ function recap(L) {
   $('#ecran').innerHTML = `<h2 class="bandeau">Ton script est prêt</h2><div class="carte">
     <h2 class="q">Vérifie tes réponses, puis copie le script.</h2><p class="aide">Colle-le ensuite dans Claude : il construira l'appli.</p>
     <ul class="recap">${L.map((q, i) => `<li><div><span>${esc(q.titreF ? q.titreF(A) : q.titre)}</span>${esc(repTxt(q))}</div><button data-go="${i}">Modifier</button></li>`).join('')}</ul>
-    <div class="nav" style="justify-content:flex-start;flex-wrap:wrap"><button class="b" id="copy">Copier le script</button><button class="b l" id="raz">Recommencer</button><span id="msg" class="ok" role="status" style="align-self:center"></span></div>
+    <div class="nav" style="justify-content:flex-start;flex-wrap:wrap"><button class="b" id="copy">Copier le script</button><button class="b l" id="raz">Tout annuler et retourner à l'accueil</button><span id="msg" class="ok" role="status" style="align-self:center"></span></div>
     <pre id="script"></pre></div>`;
   /* Le script copié contient tout ; l'aperçu à l'écran masque la liste des applis de collègues. */
   const complet = script(), cache = '## Applis de collègues dont s\'inspirer (La Forge)';
@@ -468,11 +484,10 @@ function recap(L) {
   $('#script').dataset.complet = complet;
   for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => { pos = +b.dataset.go; afficher(); });
   $('#copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#script').dataset.complet); $('#msg').textContent = 'Copié !'; }
+    try { await navigator.clipboard.writeText($('#script').dataset.complet); $('#msg').textContent = 'Copié !'; compter('script-copie-' + (A.type || 'x'), 'Script copié : ' + (A.type === 'cycle' ? 'Cycle' : 'Outil') + (A.apsa ? ' · ' + A.apsa : '')); }
     catch { const t = document.createElement('textarea'); t.value = $('#script').dataset.complet; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
-      const ok = document.execCommand('copy'); t.remove(); $('#msg').textContent = ok ? 'Copié !' : 'Copie impossible ici : essaie dans un autre navigateur.'; } });
-  let arme = false;
-  $('#raz').addEventListener('click', () => { if (!arme) { arme = true; $('#raz').textContent = 'Sûr ? Toucher encore'; return; } A = {}; pos = 0; afficher(); });
+      const ok = document.execCommand('copy'); t.remove(); if (ok) compter('script-copie-' + (A.type || 'x'), 'Script copié'); $('#msg').textContent = ok ? 'Copié !' : 'Copie impossible ici : essaie dans un autre navigateur.'; } });
+  armerRaz();
 }
 
 const lignes = t => (t || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -501,7 +516,8 @@ function script() {
   S.push(`# Nouvelle appli N'EPS : ${o ? 'appli Outil' : 'appli Cycle'} « ${nom} »`, '');
   S.push('## Ce que tu dois faire');
   if (o) S.push('Construis une appli Outil : elle sert au professeur pour UNE situation précise. Ce n\'est pas une appli de cycle.');
-  else S.push('Construis une appli Cycle sur le socle du Kit N\'EPS (v1.6) : tablette enseignant ↔ tablettes élèves par QR codes, plusieurs leçons. Ne réécris jamais le socle : écris seulement activite.js (et specifique.js si un besoin sort du socle).');
+  else S.push('Construis une appli Cycle sur le socle du Kit N\'EPS (dernière version) : tablette enseignant ↔ tablettes élèves par QR codes, plusieurs leçons. Ne réécris jamais le socle : écris seulement activite.js (et specifique.js si un besoin sort du socle).');
+  if (A.besoin) S.push('', '## Le besoin de l\'enseignant (avec ses mots)', A.besoin, 'Tout part de ce besoin : l\'appli doit y répondre d\'abord, simplement, sans rien ajouter qui n\'est pas demandé.');
   S.push('', '## Le Kit N\'EPS');
   if (KIT_URL) S.push(`Le kit est en ligne sur le GitHub de Quentin Delisle, toujours dans sa dernière version : ${KIT_PAGE}`,
     `- Lis d'abord le mode d'emploi : ${KIT_RAW}KIT-NEPS.md`,
