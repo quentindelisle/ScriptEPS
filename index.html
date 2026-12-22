@@ -141,7 +141,6 @@ const EXEMPLES = [
 </script>
 <script>
 {
-const KIT = "C:\\Applis\\Repository Script EPS\\Repository Conception\\Kit N'EPS";
 const ON = [{ v:'oui', l:'Oui', ico:'oui' }, { v:'non', l:'Non', ico:'non' }];
 /* Questions : une à la fois. si(a) = la question n'apparaît que si la condition est vraie. */
 const DEB = a => a.niveau === 'debutant';
@@ -356,8 +355,7 @@ const SPORTS = [
 ];
 
 /* Applis de Quentin à prendre comme modèles, par famille d'outil (dossier C:\Applis\Repository Script EPS). */
-/* Adresses en ligne. KIT_URL : à remplir quand le Kit N'EPS sera publié (La Forge, groupe N'EPS). */
-/* Kit N'EPS : dépôt GitHub de Quentin Delisle. Le zip le plus récent est trouvé par la liste des fichiers. */
+/* Kit N'EPS : dépôt GitHub KitEPS de Quentin Delisle, kit à la racine. Le zip le plus récent est trouvé par la liste des fichiers. */
 /* Compteur anonyme GoatCounter (sans cookie, sans donnée personnelle). Mettre ici le code choisi sur goatcounter.com ; vide = aucun comptage. */
 const COMPTEUR = '';
 function compter(chemin, titre) {
@@ -368,11 +366,10 @@ function compter(chemin, titre) {
     sc.dataset.goatcounter = 'https://' + COMPTEUR + '.goatcounter.com/count'; if (chemin) sc.dataset.goatcounterSettings = '{"no_onload":true}'; sc.onload = go; document.head.append(sc); }
 }
 setTimeout(() => { compter(); if (COMPTEUR) $('footer').insertAdjacentHTML('beforeend', '<small style="display:block;margin-top:10px;color:var(--mute)">Fréquentation comptée anonymement, sans cookie.</small>'); }, 0);
-const KIT_REPO = 'quentindelisle/Conception';
-const KIT_DOSSIER = "Kit%20N%27EPS";
-const KIT_PAGE = 'https://github.com/' + KIT_REPO + '/tree/main/' + KIT_DOSSIER;
-const KIT_RAW = 'https://raw.githubusercontent.com/' + KIT_REPO + '/main/' + KIT_DOSSIER + '/';
-const KIT_LISTE = 'https://api.github.com/repos/' + KIT_REPO + '/contents/' + KIT_DOSSIER;
+const KIT_REPO = 'quentindelisle/KitEPS';
+const KIT_PAGE = 'https://github.com/' + KIT_REPO + '/tree/main';
+const KIT_RAW = 'https://raw.githubusercontent.com/' + KIT_REPO + '/main/';
+const KIT_LISTE = 'https://api.github.com/repos/' + KIT_REPO + '/contents/';
 const KIT_URL = KIT_PAGE;
 const FORGE = p => 'https://forge.apps.education.fr/n-eps/' + p;
 const EN_LIGNE = { 'Elobad':FORGE('Elobad'), 'Nuage de points':FORGE('Badminton-NDP'), 'Sauvetage CA2':FORGE('sauvetage'), 'Biathlon':FORGE('Biathlon'), 'Musculation':FORGE('Musculation'), 'Demi-fond':FORGE('demifond') };
