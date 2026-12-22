@@ -154,6 +154,9 @@ const Q = [
     { v:'outil', l:'Une appli Outil', d:'Pour une situation précise : chrono de zone, compteur de score…', ico:'outil' },
     { v:'cycle', l:'Une appli Cycle', d:'Pour suivre la classe sur plusieurs leçons, avec les tablettes élèves.', ico:'cycle' } ] },
   { id:'besoin', si:a=>!DEB(a), titre:'Quel est ton besoin, en quelques lignes ?', aide:'Ce qui te manque aujourd\'hui en cours, avec tes mots.', type:'zone', ph:'En demi-fond, je n\'arrive pas à suivre les temps de passage de 24 élèves en même temps…' },
+  /* Forme de travail, avant l'activité : valable dans tous les champs d'apprentissage */
+  { id:'boucles', si:a=>a.type==='cycle', titre:'Veux-tu travailler en grande boucle et petite boucle ?', aide:'Dans tous les champs d\'apprentissage. Grande boucle : la situation de référence, observée avec des critères. Petite boucle : l\'exercice choisi à partir d\'un critère raté. L\'élève revient ensuite dans la grande boucle.', type:'choix', on2:1, options:ON },
+  { id:'maison', si:a=>a.type==='cycle', titre:'Les élèves reçoivent-ils leurs résultats et te rendent-ils un travail par Pronote ?', aide:'Un PDF par élève avec ses résultats et un lien qui ouvre l\'appli chez lui ; il y écrit sa situation, te la rend en PDF, et tu la récupères dans l\'appli.', type:'choix', on2:1, options:ON },
   { id:'nom', titre:'Comment s\'appelle ton appli ?', aide:'Un nom court, que les élèves reconnaîtront.', type:'texte', ph:'Chrono de zone', ex:['Chrono de zone','Score volley','Les aventuriers du rail'] },
   { id:'apsa', titre:'Pour quelle activité ?', type:'texte', ph:'Demi-fond', aide:'L\'appli te proposera ensuite des idées propres à cette activité.', ex:['Demi-fond','Badminton','Course d\'orientation','Natation','Escalade','Danse','Acrosport','Handball','Musculation'] },
   { id:'idees', si:a=>!DEB(a) && !!sport(), titre:'Ce que font souvent les applis de ', titreF:a=>'Ce que proposent souvent les applis de ' + sport().n.toLowerCase(), aide:'Repéré dans les applis de collègues sur La Forge. Touche ce qui t\'intéresse, ou passe.', type:'multi',
@@ -244,8 +247,8 @@ const Q = [
     { v:'temps', l:'Un temps', ico:'temps' }, { v:'distance', l:'Une distance', ico:'distance' }, { v:'points', l:'Des points', ico:'points' },
     { v:'reussites', l:'Des réussites', ico:'cible' }, { v:'criteres', l:'Des critères observés', ico:'criteres' }, { v:'ressenti', l:'Le ressenti de l\'effort', ico:'ressenti' } ] },
   { id:'pratique', si:a=>a.type==='cycle', titre:'Décris ce que fait l\'élève.', aide:'Une ou deux phrases : la situation et ce qu\'on relève.', type:'zone', ph:'Course de 5 s puis lancer long ; on relève le plot atteint.' },
-  { id:'observ', si:a=>a.type==='cycle', titre:'Un élève observe-t-il son camarade avec des critères ?', type:'choix', on2:1, options:ON },
-  { id:'criteres', si:a=>a.type==='cycle' && a.observ==='oui', titre:'Quels critères observe-t-il ?', aide:'Un critère par ligne.', type:'zone', ph:'Pieds décalés derrière la ligne\nDépart au signal sans hésiter' },
+  { id:'observ', si:a=>a.type==='cycle' && a.boucles!=='oui', titre:'Un élève observe-t-il son camarade avec des critères ?', type:'choix', on2:1, options:ON },
+  { id:'criteres', si:a=>a.type==='cycle' && (a.boucles==='oui' || a.observ==='oui'), titre:'Quels critères observe-t-on ?', aide:'Un critère par ligne. En petite boucle, chaque critère aura son exercice.', type:'zone', ph:'Pieds décalés derrière la ligne\nDépart au signal sans hésiter' },
   { id:'cibleEl', si:a=>a.type==='cycle', titre:'Chaque élève a-t-il une cible à atteindre ?', type:'choix', on2:1, options:ON },
   { id:'groupesAuto', si:a=>a.type==='cycle', titre:'Veux-tu que l\'appli propose les groupes ?', type:'choix', on2:1, options:ON },
   { id:'fils', si:a=>a.type==='cycle', titre:'Suis-tu l\'investissement (fil rouge) et la méthode (fil bleu) ?', type:'choix', options:[
@@ -491,8 +494,10 @@ function proposer() {
     av.push('J\'importe ma classe, je fais l\'appel et j\'envoie la leçon aux tablettes par QR.');
     pe.push(A.pratique ? A.pratique.replace(/[.\s]*$/, '.') : 'Les élèves pratiquent par groupes.');
     if (B('mesure').length || B('idees').length) pe.push('Sur la tablette du groupe, ils saisissent : ' + [...B('mesure'), ...B('idees')].join(', ') + '.');
-    if (A.observ === 'oui') pe.push('Un observateur coche les critères de son camarade.');
+    if (A.boucles === 'oui') pe.push('En grande boucle, un observateur coche les critères. L\'élève choisit un critère raté, fait l\'exercice en petite boucle, puis revient dans la grande boucle.');
+    else if (A.observ === 'oui') pe.push('Un observateur coche les critères de son camarade.');
     ap.push('Je récupère les saisies par QR et je vois le bilan de la leçon.');
+    if (A.maison === 'oui') ap.push('J\'envoie à chaque élève son PDF par Pronote, puis je récupère les situations écrites.');
     if (A.note === 'oui') ap.push('L\'appli calcule la note en fin de cycle.');
   }
   if (sp && !ap.length) ap.push('Je regarde les résultats de la classe.');
@@ -648,8 +653,10 @@ function script() {
   } else {
     S.push(`- Leçons : ${A.lecons ? (+A.lecons === 1 ? '1 (mode séance unique)' : A.lecons) : '(à demander)'}`,
       `- On mesure : ${lab('mesure', A.mesure).join(', ') || '(à demander)'}`, `- Ce que fait l'élève : ${ouDemander(A.pratique)}`,
-      `- Un élève observe avec des critères : ${ouDemander(A.observ)}`);
-    if (A.observ === 'oui') { const c = lignes(A.criteres); S.push(c.length ? '  - Critères :' : '  - Critères : (à demander)', ...c.map(x => `    - ${x}`)); }
+      `- Grande boucle / petite boucle : ${A.boucles === 'oui' ? 'oui (clés boucle et exercices du kit) : la grande boucle est la situation de référence, la petite boucle est l\'exercice choisi à partir d\'un critère raté, puis retour dans la grande boucle. Propose un exercice par critère et fais-les valider' : ouDemander(A.boucles)}`,
+      `- PDF aller-retour par Pronote : ${A.maison === 'oui' ? 'oui (clé maison du kit) : un PDF de résultats par élève avec un lien vers l\'appli, il écrit sa situation et la rend en PDF, le prof la récupère dans l\'appli' : ouDemander(A.maison)}`,
+      `- Un élève observe avec des critères : ${A.boucles === 'oui' ? 'oui' : ouDemander(A.observ)}`);
+    if (A.boucles === 'oui' || A.observ === 'oui') { const c = lignes(A.criteres); S.push(c.length ? '  - Critères :' : '  - Critères : (à demander)', ...c.map(x => `    - ${x}`)); }
     S.push(`- Une cible par élève : ${ouDemander(A.cibleEl)}`, `- Groupes proposés par l'appli : ${ouDemander(A.groupesAuto)}`,
       `- Fil rouge / fil bleu : ${lab('fils', A.fils)[0] || '(à demander)'}`, `- Note : ${A.note === 'oui' ? 'oui' : ouDemander(A.note)}`, ...(A.note === 'oui' ? bar() : []),
       `- Outils pendant la leçon : ${lab('outilsC', A.outilsC).join(', ') || 'aucun'}`,
